@@ -1,0 +1,4 @@
+interface:
+  display_name: "SRT Delivery Check"
+  short_description: "Review SRT timing, overlaps and line limits offline"
+  default_prompt: "Use $srt-delivery-check to review my SRT before delivery and list the cues that need attention without changing the file."

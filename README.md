@@ -10,6 +10,19 @@
 
 [**Windows x64 免安装版**](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.3.0/Superstorm-Subtitle-0.3.0-windows-x64.zip) · [Release notes](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/tag/v0.3.0) · [MCP](MCP.md) · [Codex skill](SKILL.md) · [MIT](LICENSE)
 
+## [SRT 字幕交付检查 · SRT delivery check](skills/srt-delivery-check/SKILL.md)
+
+交片前，先找出哪些字幕重叠、超出片尾或单行过长。下载仓库源码，用 Python 3.11+ 在根目录运行下面的例子。两条命令都只读文件，报告省略台词和文件路径。
+
+```sh
+python skills/srt-delivery-check/scripts/check_srt.py examples/harbor.en.srt --media-ms 11000 --max-chars 50
+python skills/srt-delivery-check/scripts/check_srt.py examples/harbor.dual.srt --media-ms 11000 --max-chars 50 --json
+```
+
+第一份的第 1、2 条在 4.000–4.200 秒重叠。第二份在相同条件下通过。多人同时说话时可以保留重叠。要在 Codex 中单独使用，安装 [`skills/srt-delivery-check`](skills/srt-delivery-check) 整个目录，试试「用 `$srt-delivery-check` 检查这份 11 秒的字幕，单行最多 50 字，列出问题位置」。
+
+The first example flags a 200 ms overlap and exits with code 1. The second passes with code 0. Code 2 means the input or arguments could not be processed. This standalone [Codex skill](skills/srt-delivery-check) runs offline with the Python standard library.
+
 ## [字幕转文稿 · SRT / LRC to TXT](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html)
 
 网页和 Windows 版都支持保留全部、只取上行或只取下行。导出 TXT 可拿到口播稿，导出 SRT 则保留原时间码。请先确认双语顺序，工具按位置取行，不判断语言。单行或三行以上的段落会整段保留并提示复核。LRC 中起点相同的行在提取时仍然分开。
