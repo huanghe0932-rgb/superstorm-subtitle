@@ -1,5 +1,9 @@
 # Superstorm Subtitle
 
+[**在线合并双语字幕，先试 11 秒示例 →**](https://huanghe0932-rgb.github.io/superstorm-subtitle/) · [Try in English](https://huanghe0932-rgb.github.io/superstorm-subtitle/?lang=en)
+
+网页可一次导入最多 20 个 LRC / SRT 文件，合计 5 MB。文件仅在浏览器本地处理。也可以[下载离线网页版](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.2.0/Superstorm-Subtitle-Web-0.2.0.zip)，完整解压后打开 `index.html`。
+
 [**Windows x64 免安装版**](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.2.0/Superstorm-Subtitle-0.2.0-windows-x64.zip) · [Release notes](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/tag/v0.2.0) · [MCP](MCP.md) · [Codex skill](SKILL.md) · [MIT](LICENSE)
 
 **双语字幕合并 · LRC 转 SRT · 字幕去重 · 时间轴修剪**
