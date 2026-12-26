@@ -1,9 +1,13 @@
 """Desktop preview for Superstorm Subtitle."""
 from pathlib import Path
+import sys
+import tempfile
 import tkinter as tk
 from tkinter import filedialog, messagebox
 from tkinter.scrolledtext import ScrolledText
-from superstorm_subtitle import convert, render, save
+from superstorm_subtitle import __version__, convert, render, save
+
+BASE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 
 BG = "#f5f5f0"
 INK = "#172a2b"
@@ -15,7 +19,7 @@ FONT = "Microsoft YaHei UI"
 class Studio:
     def __init__(self, root):
         self.root = root
-        root.title("Superstorm Subtitle  ·  0.1.0")
+        root.title(f"Superstorm Subtitle  ·  {__version__}")
         root.configure(bg=BG)
         root.minsize(700, 500)
         page = tk.Frame(root, bg=BG, padx=24, pady=18)
@@ -98,7 +102,7 @@ class Studio:
             self.update_file(index, Path(source))
 
     def demo(self):
-        samples = Path(__file__).resolve().parent / "examples"
+        samples = BASE / "examples"
         self.update_file(0, samples / "harbor.zh.lrc")
         self.update_file(1, samples / "harbor.en.srt")
         self.shift.set("0")
@@ -144,7 +148,27 @@ class Studio:
                 self.status.set(f"已保存  ·  {Path(path).name}")
 
 
+def self_test(root):
+    root.withdraw()
+    studio = Studio(root)
+    studio.demo()
+    if studio.result is None or studio.result.overlaps != 1 or studio.result.duplicates != 1:
+        return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        output = Path(tmp)/"sample.srt"
+        save(studio.result, output)
+        expected = (BASE/"examples"/"harbor.dual.srt").read_text(encoding="utf-8-sig")
+        if output.read_text(encoding="utf-8-sig") != expected:
+            return 1
+    return 0
+
+
 if __name__ == "__main__":
     window = tk.Tk()
+    if sys.argv[1:] == ["--self-test"]:
+        try:
+            sys.exit(self_test(window))
+        finally:
+            window.destroy()
     Studio(window)
     window.mainloop()

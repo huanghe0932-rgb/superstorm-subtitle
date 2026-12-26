@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#176566"/><stop offset=".51" stop-color="#a9d4b9"/><stop offset=".69" stop-color="#ffd990"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#488d89"/><stop offset="1" stop-color="#113c44"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#041f24" stop-opacity=".18"/><stop offset=".32" stop-color="#041f24" stop-opacity="0"/><stop offset=".75" stop-color="#041f24" stop-opacity=".75"/><stop offset="1" stop-color="#071f25" stop-opacity=".93"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h800v300H0z"/>
+  <circle cx="563" cy="104" r="46" fill="#ffe098"/>
+  <path fill="#fce6ad" opacity=".65" d="M471 119h115l-25 3zM511 129h110l-50 2zM86 99h200l-59 3zM240 91h130l-70 3zM20 59h101L83 62z"/>
+  <path fill="#539391" d="M0 124l70 6 61-20 50 16 17-4 42 10 46-13 122 35 69-12 64 18 85-31 80 14 94-37v80H0z"/>
+  <path fill="#28686d" d="M0 117L72 149l72 4 80-17 40 12 42-1 116 24 176-11 58-16 54 4 90-16v73H0z"/>
+  <path fill="url(#sea)" d="M0 172h800v128H0z"/>
+  <path fill="#f7d991" opacity=".8" d="M544 175h63l-29 2h-60zM509 182h67l-22 3zM552 191h68l-40 3h-74zM478 202h112l-15 3zM530 213h91l-27 3zM500 217h81l-3 4z"/>
+  <g fill="#123f48">
+    <path d="M0 148l143-3 69 21 68 12v7H0zm120-8h47v23h-47zm-15 0 25-13h20l25 13z"/>
+    <path d="M145 142l7-54h15l7 62zm-2-54h33v4h-33zm3-15h26l-13-10zm4 0h19v15h-19z"/>
+    <path d="M153 75h13v11h-13z" fill="#ffd684"/>
+    <path d="M129 143h5v5h-5zm9 0h5v5h-5zm20-35h3v6h-3z" fill="#eebd74"/>
+    <path d="m597 182 49-11 41 4 113-31v61H683zm64-17h139v4H661zm1 0h5v27h-5zm15 0h4v25h-4z"/>
+    <path d="m370 78 10 2 6 6 4-7 11-4-10 7-5 8-8-7zm44-8 7 1 4 3 4-4 7-1-6 3-5 5-5-4zm-63 5 5 2 4 3 3-4 5-1-5 3-3 5-5-5z"/>
+  </g>
+  <path fill="#9bd5c7" opacity=".5" d="M33 193h180l-95 5zm147 15h176l-77 3zm128-19h95l-50 2zm179 47h190l-35 2zM22 247h293l-123 7zm550 25h182l-75 3z"/>
+  <path fill="url(#shade)" d="M0 0h800v300H0z"/>
+</svg>

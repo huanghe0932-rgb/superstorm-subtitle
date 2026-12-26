@@ -1,8 +1,12 @@
 # Superstorm Subtitle
 
-[Download v0.1.0](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/tag/v0.1.0) · [Optional MCP / 可选 MCP](MCP.md) · [Codex skill](SKILL.md) · [MIT](LICENSE)
+[**Windows x64 免安装版**](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.2.0/Superstorm-Subtitle-0.2.0-windows-x64.zip) · [Release notes](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/tag/v0.2.0) · [MCP](MCP.md) · [Codex skill](SKILL.md) · [MIT](LICENSE)
 
-**0.1.0 · Offline LRC / SRT cleanup · Python 3.11+ · Standard library**
+**双语字幕合并 · LRC 转 SRT · 字幕去重 · 时间轴修剪**
+
+下载 Windows 免安装版并完整解压，打开 **Superstorm-Subtitle.exe**，点「载入示例」即可查看中英文合并前后的变化。处理自己的文件时，起点一致的两条字幕才会合并。无需安装 Python。
+
+Extract the entire unsigned Windows ZIP and run **Superstorm-Subtitle.exe**. Choose **载入示例** for a local demo. The command-line version uses only the Python standard library.
 
 Turn timed text into a new UTF-8 SRT. Merge bilingual lines that start together, remove repeats and clip captions to the length of an edit. All files stay on your computer.
 
@@ -55,7 +59,7 @@ else:
 
 ## 中文快速开始
 
-解压后在装有 Python 3.11 及以上版本和 Tk 的 Windows 电脑上双击 **Start.cmd**。其他系统可运行 `python app.py`。命令行和 Python 库只需标准库，无需 Tk。
+Windows 免安装版直接打开 **Superstorm-Subtitle.exe**。使用源码版时，安装 Python 3.11 及以上版本和 Tk 后双击 **Start.cmd**。其他系统可运行 `python app.py`。命令行和 Python 库只需标准库，无需 Tk。
 
 1. 点「载入示例」体验港口散步解说。中文 LRC 与英文 SRT 合成 3 段双语字幕，删除 1 行重复文字，截短 1 处 200 毫秒的重叠。
 2. 换成自己的字幕时，第一行选主字幕，第二行可选已对齐的译文。只要一份时记得清除第二行示例。
@@ -66,5 +70,9 @@ else:
 仅合并起点完全一致的行，按文件选择顺序排列，同起点重复行只保留一次。结束时间取同起点中最晚的一个，最多到下一句开始。遇到多人同时说话或两轨时间不同步时，前句可能变短。请先检查时间轴。本工具不做翻译、语音识别或自动纠正两轨漂移。
 
 支持 UTF-8、UTF-16、GB18030。编码自动判断存在局限，乱码时请先另存为 UTF-8。命令行可加 `--strict`，发现格式警告时不写文件。
+
+## Build the Windows download
+
+From a clean checkout in a new Windows x64 Python 3.11 virtual environment, run `python -m pip install pyinstaller==6.22.3` then `python build_windows.py`. The build runs the bundled app with `--self-test` and compares the exported SRT with the example before creating the ZIP in `dist/`.
 
 For layered artwork with editable type, see [Superstorm PSD](https://github.com/huanghe0932-rgb/superstorm-psd). Both projects were developed with Codex assistance.
