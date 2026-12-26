@@ -9,7 +9,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 APP = "Superstorm-Subtitle"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 DATA = ["examples"]
 DEPS = ["pyinstaller"]
 OUT = ROOT/"dist"/APP
@@ -51,8 +51,10 @@ def main():
     (OUT/"START-HERE.txt").write_text(
         f"{APP} {VERSION}  |  Windows x64\n\n"
         f"请先解压整个文件夹，双击 {APP}.exe。请保留 _internal 文件夹。\n"
-        "点“载入示例”或导入 LRC / SRT，更新预览后另存为新文件。\n\n"
+        "点「载入示例」或导入 LRC / SRT，更新预览后另存为新文件。\n"
+        "只要文字时，选择「字幕转文稿」，载入一份字幕，选取行，预览后另存为 TXT。\n\n"
         f"Extract the full folder first. Run {APP}.exe and keep _internal beside it.\n"
+        "Use 字幕转文稿 to extract a transcript from a single SRT or LRC.\n"
         "https://github.com/huanghe0932-rgb/superstorm-subtitle\n", encoding="utf-8-sig")
     notices()
     subprocess.run([str(OUT/(APP+".exe")), "--self-test"], cwd=OUT, check=True, timeout=100)

@@ -111,6 +111,84 @@ class SubtitleTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0)
         self.assertEqual(s.convert([out]).cues[0].text, "abc")
 
+    def test_extract_preserves_order_timing_and_repeats(self):
+        p = self.source("1\n00:00:01,000 --> 00:00:04,500\n甲\nA\n\n"
+                        "2\n00:00:01,000 --> 00:00:03,000\n甲\nA\n\n"
+                        "3\n00:00:00,500 --> 00:00:01,500\n乙\nB\n", "pairs.srt")
+        self.assertEqual(s.render(s.extract(p).cues), p.read_text(encoding="utf-8"))
+        top = s.extract(p, "first")
+        self.assertEqual(top.cues, (s.Cue(1000, 4500, "甲"), s.Cue(1000, 3000, "甲"),
+                                    s.Cue(500, 1500, "乙")))
+        self.assertFalse(top.warnings)
+        self.assertEqual(s.transcript(s.extract(p, "last").cues), "A\nA\nB")
+
+    def test_extract_keeps_non_pairs_and_numbers(self):
+        p = self.source("00:00:00,000 --> 00:00:01,000\n2026\n\n"
+                        "00:00:01,000 --> 00:00:02,000\n左\n中\n右\n\n"
+                        "00:00:02,000 --> 00:00:03,000\n1\n2", "mixed.srt", "gb18030")
+        self.assertFalse(s.extract(p).warnings)
+        for mode, number in (("first", "1"), ("last", "2")):
+            res = s.extract(p, mode)
+            self.assertEqual(s.transcript(res.cues), "2026\n左\n中\n右\n" + number)
+            self.assertIn("1, 2", res.warnings[0])
+            self.assertEqual(res.encodings, ("gb18030",))
+
+    def test_extract_txt_strips_styles_only(self):
+        marked = r'<FONT color="#fff"><i>2026</i></FONT>' + "\n" + r'{\an8}<u>甲</u> <3 <name>'
+        p = self.source("00:00:00,000 --> 00:00:01,000\n" + marked, "style.srt")
+        result = s.extract(p)
+        self.assertIn(marked, s.render(result.cues))
+        out = self.base / "台词.TXT"
+        s.save(result, out, plain_text=True)
+        expected = "2026\r\n甲 <3 <name>".encode()
+        self.assertEqual(out.read_bytes(), expected)
+        with self.assertRaises(FileExistsError):
+            s.save(result, out, plain_text=True)
+        self.assertEqual(out.read_bytes(), expected)
+        with self.assertRaises(ValueError):
+            s.save(result, out)
+        blank = self.base / "blank.txt"
+        with self.assertRaises(ValueError):
+            s.save(s.extract(self.source("[00:01]<i></i>")), blank, plain_text=True)
+        self.assertFalse(blank.exists())
+
+    def test_extract_lrc_offsets_repeated_tags_and_tail(self):
+        p = self.source("[ti:demo]\n[offset:50]\n[00:01][00:05]12\n[00:02]\n[00:05]34")
+        res = s.extract(p, tail_ms=850)
+        self.assertEqual(res.cues, (s.Cue(1050, 2050, "12"), s.Cue(5050, 5900, "12"),
+                                    s.Cue(5050, 5900, "34")))
+        self.assertFalse(res.warnings)
+        for opts in (dict(mode="unknown"), dict(tail_ms=0)):
+            with self.assertRaises(ValueError):
+                s.extract(p, **opts)
+        with self.assertRaises(ValueError):
+            s.extract(self.source("[offset:-1]\n[00:00]oops"))
+        with self.assertRaises(ValueError):
+            s.extract(self.source("missing"))
+
+    def test_cli_extract(self):
+        src = EX / "harbor.dual.srt"
+        cmd = [sys.executable, "-B", ROOT / "superstorm_subtitle.py", src, "--extract", "last"]
+        for ext in ("txt", "srt"):
+            out = self.base / ("english." + ext)
+            done = subprocess.run(cmd + ["-o", out], capture_output=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            lines = [block.splitlines()[-1] for block in src.read_text(encoding="utf-8").strip().split("\n\n")]
+            if ext == "txt":
+                self.assertEqual(out.read_text(encoding="utf-8"), "\n".join(lines))
+            else:
+                self.assertEqual([c.text for c in s.extract(out).cues], lines)
+        blocked = self.base / "blocked.txt"
+        for extra in ([src], ["--shift-ms", "10"], ["--duration-ms", "9000"]):
+            failed = subprocess.run(cmd + extra + ["-o", blocked], capture_output=True)
+            self.assertEqual(failed.returncode, 2)
+            self.assertFalse(blocked.exists())
+        cmd[3] = self.source("[00:00]single")
+        failed = subprocess.run(cmd + ["--strict", "-o", blocked], capture_output=True)
+        self.assertIn(b"non-paired", failed.stderr)
+        self.assertEqual(failed.returncode, 2)
+        self.assertFalse(blocked.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

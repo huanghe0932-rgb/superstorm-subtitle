@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <title>字幕转文稿 · SRT / LRC 转 TXT · Superstorm Subtitle</title>
+  <meta name="description" content="免费将 SRT 或 LRC 字幕提取为纯文字。双语字幕可按上行、下行或全部提取，导出 TXT 或保留原时间的 SRT。所有文件都在浏览器本机处理。">
+  <link rel="canonical" href="https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html">
+  <meta property="og:title" content="字幕转文稿 · Superstorm Subtitle">
+  <meta property="og:description" content="粘贴或拖入 SRT、LRC 字幕，选取双语字幕中的一行。复制文稿或导出 TXT 和 SRT，无需上传文件。">
+  <meta property="og:image" content="https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="820">
+  <meta property="og:image:alt" content="左侧是双语字幕和时间码，右侧只保留了上行中文文稿。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transcript.css">
+  <script defer src="subtitle.js"></script>
+  <script defer src="transcript.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#103d3e"/><path d="M8 12h14m4 0h2M8 18h4m4 0h12M8 24h17" fill="none" stroke="#93f0ce" stroke-width="3"/></svg>
+        Superstorm <span>Subtitle</span>
+      </div>
+      <nav><a href="https://github.com/huanghe0932-rgb/superstorm-subtitle" rel="noopener" target="_blank">GitHub ↗</a><button id="language">English</button></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="tools" aria-label="字幕工具 / Subtitle tools">
+      <a id="otherTool" href="index.html" data-en="Merge &amp; clean">合并与清理</a>
+      <span aria-current="page" data-en="Extract transcript">字幕转文稿</span>
+    </nav>
+    <div class="intro row">
+      <div>
+        <h1 data-en="Extract transcript">字幕转文稿</h1>
+        <p data-en="Get plain text from subtitles or extract one line from each bilingual cue.">把字幕整理成纯文字，或从双语字幕中单独提取一行。</p>
+      </div>
+      <span class="privacy"><svg viewBox="0 0 24 24" width="17" aria-hidden="true"><path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6zM8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-en="Files stay on your device">文件只在本机处理</span></span>
+    </div>
+    <noscript>请启用 JavaScript。Enable JavaScript to use this tool.</noscript>
+    <div class="workspace">
+      <section id="source">
+        <div class="row">
+          <h2 id="original" data-en="Source subtitles">原字幕</h2>
+          <div class="actions">
+            <button id="demo" data-en="Load example">恢复示例</button>
+            <button id="pick" class="primary" data-en="Open SRT / LRC">打开 SRT / LRC</button>
+            <input type="file" accept=".srt,.lrc" id="file" hidden>
+          </div>
+        </div>
+        <div class="row info">
+          <small id="filename"></small>
+          <select aria-label="字幕格式 / Input format" id="fmt">
+            <option value="auto" data-en="Auto">自动识别</option>
+            <option value="srt">SRT</option>
+            <option value="lrc">LRC</option>
+          </select>
+          <button id="clear" data-en="Clear">清空</button>
+        </div>
+        <textarea id="src" aria-labelledby="original" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" translate="no" placeholder="粘贴字幕，或把文件拖到这里"></textarea>
+        <small data-en="Drop one file up to 5 MB, or paste subtitles above. You can edit the source. The last LRC line defaults to 3 seconds.">拖入一个 5 MB 以内的文件，或直接粘贴和编辑字幕。LRC 末句默认停留 3 秒。</small>
+      </section>
+      <section>
+        <div class="row">
+          <h2 id="result" data-en="Preview">提取结果</h2>
+          <label><input type="checkbox" id="timeline"><span data-en="Show timecodes">预览时间码</span></label>
+        </div>
+        <div class="modes" role="group" aria-label="选取行 / Lines to keep">
+          <button data-mode="all" aria-pressed="true" data-en="All lines">保留全部</button>
+          <button data-mode="first" aria-pressed="false" data-en="Top line">只取上行</button>
+          <button data-mode="last" aria-pressed="false" data-en="Bottom line">只取下行</button>
+        </div>
+        <textarea id="out" aria-labelledby="result" readonly spellcheck="false" translate="no" placeholder="提取结果会显示在这里"></textarea>
+        <small role="status" id="stats"></small>
+        <div id="warn" role="alert" hidden></div>
+        <div class="actions exports">
+          <button id="copy" data-en="Copy preview" disabled>复制预览</button>
+          <button id="srt" data-en="Save SRT" disabled>导出 SRT</button>
+          <button id="txt" class="primary" data-en="Save TXT" disabled>导出 TXT</button>
+        </div>
+        <small id="msg" role="status"></small>
+      </section>
+    </div>
+    <div class="notes">
+      <p data-en="Line selection uses position, regardless of language. Cues with one line or more than two stay intact and are flagged for review.">按每段字幕中的行序提取，不判断语言。只取上行或下行时，单行和三行以上的段落会完整保留并提示复核。</p>
+      <p data-en="TXT omits timecodes and common styling tags. SRT keeps the original cue times, including overlaps.">TXT 去掉时间码和常见样式标签。SRT 保留原字幕的起止时间，包括重叠的部分。</p>
+    </div>
+    <footer class="row">
+      <span data-en="Works with existing subtitles. No speech recognition or translation.">仅处理已有字幕，不做语音识别或翻译。</span>
+      <nav>
+        <a target="_blank" rel="noopener" href="https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/tag/v0.3.0" data-en="Windows v0.3.0 ↗">Windows 版 v0.3.0 ↗</a>
+        <a target="_blank" rel="noopener" href="https://github.com/huanghe0932-rgb/superstorm-subtitle/issues/new?template=bug.md" data-en="Feedback ↗">问题反馈 ↗</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>

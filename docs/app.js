@@ -29,6 +29,7 @@ const clock = ms => Subtitles.stamp(ms).split(',')[0].replace(/^00:/, '');
 
 function language() {
   document.documentElement.lang = t('zh-CN', 'en');
+  $('otherTool').href = 'transcript.html' + t('', '?lang=en');
   $('language').textContent = t('English', '中文');
   document.querySelectorAll('[data-en]').forEach(el => {
     el.dataset.zh ??= el.textContent;

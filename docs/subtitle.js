@@ -70,7 +70,7 @@ const Subtitles = (() => {
       const start = ms(...match.slice(1, 5)), end = ms(...match.slice(5));
       const words = [];
       while (lines[index]) {
-        if (range.test(lines[index]) || (/^\d+$/.test(lines[index]) && range.test(lines[index + 1]))) {
+        if (range.test(lines[index]) || (words.length && /^\d+$/.test(lines[index]) && range.test(lines[index + 1]))) {
           warn(index);
           break;
         }
@@ -80,6 +80,33 @@ const Subtitles = (() => {
       else cues.push({start, end, text: words.join('\n')});
     }
     return cues;
+  }
+
+  // Extraction keeps source order, repeated cues and overlapping SRT intervals intact.
+  function extract(input, format = 'auto', mode = 'all') {
+    if (input.length > 5242880) throw Error('complex');
+    const lines = input.split(/\r\n|[\r\n\u2028\u2029]/, 120001);
+    if (lines.length > 120000) throw Error('complex');
+    for (let i = 0; i < lines.length; i++) lines[i] = lines[i].trim();
+    if (format === 'auto') format = lines.some(line => range.test(line)) ? 'srt' : 'lrc';
+    const warnings = [], irregular = [];
+    const warn = i => warnings.push(i + 1);
+    const cues = format === 'lrc' ? lrc(lines, 3000, warn, {tags: 30000, chars: 3000000})
+      : srt(lines, warn);
+    if (!cues.length) throw Error('empty');
+    if (cues.length > 30000) throw Error('complex');
+    if (cues.some(c => c.start < 0)) throw Error('negative');
+    if (mode !== 'all') {
+      cues.forEach((cue, i) => {
+        const parts = cue.text.split('\n');
+        if (parts.length === 2) cue.text = parts[mode === 'first' ? 0 : 1];
+        else irregular.push(i + 1);
+      });
+    }
+    const text = cues.map(cue => cue.text
+      .replace(/<\/?(?:b|i|u|s|font)(?:\s[^<>\n]*)?>/gi, '')
+      .replace(/\{\\[^{}\n]*\}/g, '')).join('\n');
+    return {cues, format, text, warnings, irregular};
   }
 
   function convert(files, shift = 0, duration = null, tail = 3000) {
@@ -125,5 +152,5 @@ const Subtitles = (() => {
     ).join('\n').replace(/\n/g, '\r\n');
   }
 
-  return {convert, render, stamp, decode};
+  return {convert, extract, render, stamp, decode};
 })();

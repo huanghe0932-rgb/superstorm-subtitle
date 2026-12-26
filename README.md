@@ -2,11 +2,19 @@
 
 [**在线合并双语字幕，先试 11 秒示例 →**](https://huanghe0932-rgb.github.io/superstorm-subtitle/) · [Try in English](https://huanghe0932-rgb.github.io/superstorm-subtitle/?lang=en)
 
-网页可一次导入最多 20 个 LRC / SRT 文件，合计 5 MB。文件仅在浏览器本地处理。也可以[下载离线网页版](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.2.0/Superstorm-Subtitle-Web-0.2.0.zip)，完整解压后打开 `index.html`。
+网页合并模式可一次导入最多 20 个 LRC / SRT 文件，合计 5 MB。文件仅在浏览器本地处理。也可以[下载离线网页版](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.3.0/Superstorm-Subtitle-Web-0.3.0.zip)，完整解压后打开 `index.html`。
 
-[**Windows x64 免安装版**](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.2.0/Superstorm-Subtitle-0.2.0-windows-x64.zip) · [Release notes](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/tag/v0.2.0) · [MCP](MCP.md) · [Codex skill](SKILL.md) · [MIT](LICENSE)
+[**Windows x64 免安装版**](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.3.0/Superstorm-Subtitle-0.3.0-windows-x64.zip) · [Release notes](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/tag/v0.3.0) · [MCP](MCP.md) · [Codex skill](SKILL.md) · [MIT](LICENSE)
 
-**双语字幕合并 · LRC 转 SRT · 字幕去重 · 时间轴修剪**
+## [字幕转文稿 · SRT / LRC to TXT](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html)
+
+只想拿到口播稿？打开网页或 Windows 版的「字幕转文稿」，选择一份字幕，保留全部文字，或只取双语字幕的上行、下行。先预览，再导出无时间码的 TXT 或带时间码的 SRT。文件在本机处理。
+
+用[港口散步双语示例](examples/harbor.dual.srt)试试。选上行得到中文，选下行得到英文。工具按位置取行，不判断语言。遇到单行或三行以上的段落会整段保留，提示你复核。LRC 中起点相同的行在提取时仍然分开。
+
+[Try the English transcript tool](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html?lang=en). Select one subtitle file. Keep all lines or pick a line from each two-line cue. Other cues stay intact and are flagged for review. TXT removes timing and common style tags. SRT keeps the cue times, repeats and overlaps.
+
+## 双语字幕合并 · LRC 转 SRT · 字幕去重 · 时间轴修剪
 
 下载 Windows 免安装版并完整解压，打开 **Superstorm-Subtitle.exe**，点「载入示例」即可查看中英文合并前后的变化。处理自己的文件时，起点一致的两条字幕才会合并。无需安装 Python。
 
@@ -32,10 +40,14 @@ Run in the extracted folder. On Windows, replace `python` with `py -3` if needed
 
 ```sh
 python superstorm_subtitle.py examples/harbor.zh.lrc examples/harbor.en.srt -o walk.srt
+python superstorm_subtitle.py examples/harbor.dual.srt --extract all -o walk.txt
+python superstorm_subtitle.py examples/harbor.dual.srt --extract first -o chinese.txt
+python superstorm_subtitle.py examples/harbor.dual.srt --extract last -o english.srt
 python superstorm_subtitle.py examples/harbor.zh.lrc --shift-ms -250 --duration-ms 8500 --strict -o short.srt
 python -m unittest -v
 ```
 
+- Use `--extract` with one file. Leave out shift and duration options. For a two-track project, export a merged SRT first, then extract the desired lines.
 - Positive `--shift-ms` delays all cues. Negative values advance them. For LRC, the last file-wide `[offset:…]` in milliseconds is added first.
 - `--duration-ms` cuts the shifted timeline at the specified video length. Content before time zero is clipped. Empty output is rejected.
 - `--tail-ms` controls the last LRC cue length, default 3000 ms. A blank timed LRC line ends the previous cue.
@@ -55,7 +67,7 @@ else:
     save(track, "delayed.srt")
 ```
 
-## Timing rules
+## Timing rules for merging
 
 - Inputs may use UTF-8, UTF-16 or GB18030. Detection without a byte-order mark is heuristic. If characters look wrong, re-save the source as UTF-8.
 - File order sets the top-to-bottom line order. Only exact start matches merge. Distinct text lines at that time share the latest end. Overlaps are shortened at the next cue. This can cut concurrent dialogue or create a very short cue if track offsets differ. Use aligned tracks and inspect the result.

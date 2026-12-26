@@ -23,6 +23,21 @@ a:hover, button:not(:disabled):hover { text-decoration: underline; text-underlin
 :focus-visible { outline: 3px solid #d69036; outline-offset: 2px; }
 header { border-bottom: 1px solid var(--line); background: #fff; }
 header .wrap { min-height: 70px; }
+.tools {
+  display: inline-flex; gap: 3px; margin-top: 23px; background: #e0ebe5;
+  border: 1px solid #d5e1da; padding: 4px; border-radius: 11px;
+}
+.tools > * {
+  border-radius: 8px; font-size: 14px; font-weight: 600; padding: 8px 17px;
+  color: var(--accent); text-align: center;
+}
+.tools [aria-current] { background: var(--ink); color: white; }
+.tools a:hover { background: white; text-decoration: none; }
+.tools + .intro { margin-top: 18px; }
+@media (max-width: 445px) {
+  .tools { width: 100%; margin-top: 16px; }
+  .tools > * { flex: 1; padding: 8px 1px; font-size: 13px; }
+}
 .brand { font-size: 20px; font-weight: 750; letter-spacing: -.6px; gap: 5px; }
 .brand svg { margin-right: 5px; }
 .brand span { font-weight: 400; color: var(--muted); }

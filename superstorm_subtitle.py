@@ -1,4 +1,4 @@
-"""Offline LRC/SRT cleanup. All time values are integers in milliseconds."""
+"""Offline LRC/SRT cleanup and transcript extraction. Times are in milliseconds."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,7 @@ _TIME = re.compile(r"\[(\d{1,6}):([0-5]\d)(?:[.,:](\d{1,3}))?\]")
 _SHIFT = re.compile(r"\[offset:\s*([+-]?\d{1,10})\s*\]", re.I)
 _STAMP = r"(\d{1,6}):([0-5]\d):([0-5]\d)[,.](\d{1,3})"
 _INTERVAL = re.compile(_STAMP + r"\s*-->\s*" + _STAMP + r"(?:\s+.*)?")
+_STYLE = re.compile(r"</?(?:b|i|u|s|font)(?:[ \t][^<>\n]*)?>|\{\\[^}\n]*\}", re.I)
 
 
 def _ms(hours, minutes, seconds, fraction):
@@ -108,7 +109,7 @@ def _srt(text, warn):
         end = _ms(*interval.groups()[4:])
         words = []
         while pos < len(lines) and (line := lines[pos].strip()):
-            if _INTERVAL.fullmatch(line) or (line.isdecimal() and pos + 1 < len(lines)
+            if _INTERVAL.fullmatch(line) or (words and line.isdecimal() and pos + 1 < len(lines)
                                               and _INTERVAL.fullmatch(lines[pos + 1].strip())):
                 warn(pos + 1, "missing blank separator between cues")
                 break
@@ -118,6 +119,49 @@ def _srt(text, warn):
             warn(row, "non-positive duration or empty SRT cue")
             continue
         yield Cue(start, end, "\n".join(words))
+
+
+def _read(path, warnings, tail_ms):
+    ext = path.suffix.lower()
+    if ext not in (".srt", ".lrc"):
+        raise ValueError(f"Expected .srt or .lrc input: {path.name}")
+    text, codec = decode(path.read_bytes())
+
+    def warn(row, reason):
+        warnings.append(f"{path.name}:{row}  {reason}")
+
+    stream = _srt(text, warn) if ext == ".srt" else _lrc(text, warn, tail_ms)
+    return stream, codec
+
+
+def extract(source, mode="all", *, tail_ms=3000) -> Result:
+    """Select lines from one file, preserving cue order, repeats and timing."""
+    if mode not in ("all", "first", "last"):
+        raise ValueError("Expected all, first or last.")
+    if type(tail_ms) is not int or tail_ms <= 0:
+        raise ValueError("Final LRC hold must be a positive number of milliseconds.")
+    path = Path(source)
+    warnings = []
+    stream, codec = _read(path, warnings, tail_ms)
+    cues = []
+    review = []
+    for number, cue in enumerate(stream, 1):
+        if cue.start < 0:
+            raise ValueError("Negative LRC time. Check the offset before extracting.")
+        if mode != "all":
+            lines = cue.text.split("\n")
+            if len(lines) == 2:
+                cue = Cue(cue.start, cue.end, lines[0 if mode == "first" else 1])
+            else:
+                review.append(number)
+        cues.append(cue)
+    if not cues:
+        issue = warnings[0] if warnings else "no timed text"
+        raise ValueError(f"No usable cues in {path.name} ({issue})")
+    if review:
+        numbers = ", ".join(map(str, review[:12])) + (", ..." if len(review) > 12 else "")
+        warnings.append(f"Kept {len(review)} non-paired cues intact. Review: {numbers}")
+    return Result(tuple(cues), tuple(warnings), (codec,), 0, 0)
 
 
 def convert(paths, *, shift_ms=0, duration_ms=None, tail_ms=3000) -> Result:
@@ -134,17 +178,9 @@ def convert(paths, *, shift_ms=0, duration_ms=None, tail_ms=3000) -> Result:
     duplicates = overlaps = 0
     for source in paths:
         path = Path(source)
-        ext = path.suffix.lower()
-        if ext not in (".srt", ".lrc"):
-            raise ValueError(f"Expected .srt or .lrc input: {path.name}")
-        text, codec = decode(path.read_bytes())
-        encodings.append(codec)
-
-        def warn(row, reason):
-            warnings.append(f"{path.name}:{row}  {reason}")
-
         previous_warnings = len(warnings)
-        stream = _srt(text, warn) if ext == ".srt" else _lrc(text, warn, tail_ms)
+        stream, codec = _read(path, warnings, tail_ms)
+        encodings.append(codec)
         count = 0
         for cue in stream:
             count += 1
@@ -189,18 +225,30 @@ def render(cues) -> str:
     )
 
 
-def save(result: Result, destination) -> None:
+def transcript(cues) -> str:
+    """Keep dialogue lines, removing only known subtitle styling."""
+    return "\n".join(_STYLE.sub("", cue.text) for cue in cues)
+
+
+def save(result: Result, destination, *, plain_text=False) -> None:
     path = Path(destination)
-    if path.suffix.lower() != ".srt":
-        raise ValueError("Choose a new file ending in .srt")
+    suffix = ".txt" if plain_text else ".srt"
+    if path.suffix.lower() != suffix:
+        raise ValueError(f"Choose a new file ending in {suffix}")
+    content = transcript(result.cues) if plain_text else render(result.cues)
+    if not content.strip():
+        raise ValueError("No text left to export.")
     with path.open("x", encoding="utf-8", newline="\r\n") as handle:
-        handle.write(render(result.cues))
+        handle.write(content)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path, help="LRC or SRT, top line first")
-    parser.add_argument("-o", "--output", type=Path, required=True, help="New SRT file")
+    parser.add_argument("-o", "--output", type=Path, required=True,
+                        help="New .srt file, or .txt for transcript extraction")
+    parser.add_argument("--extract", choices=("all", "first", "last"),
+                        help="Extract lines from one file without retiming. Keep non-pairs intact.")
     parser.add_argument("--shift-ms", type=int, default=0, help="Positive delays all cues")
     parser.add_argument("--duration-ms", type=int, help="Clip to this video duration")
     parser.add_argument("--tail-ms", type=int, default=3000, help="Last LRC cue hold")
@@ -208,17 +256,25 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     try:
-        result = convert(args.inputs, shift_ms=args.shift_ms,
-                         duration_ms=args.duration_ms, tail_ms=args.tail_ms)
+        if args.extract:
+            if len(args.inputs) != 1 or args.shift_ms or args.duration_ms is not None:
+                raise ValueError("--extract requires one input without a shift or duration.")
+            result = extract(args.inputs[0], args.extract, tail_ms=args.tail_ms)
+        else:
+            result = convert(args.inputs, shift_ms=args.shift_ms,
+                             duration_ms=args.duration_ms, tail_ms=args.tail_ms)
         for warning in result.warnings:
             print(warning, file=sys.stderr)
         if result.warnings and args.strict:
             raise ValueError("Resolve input warnings and retry.")
-        save(result, args.output)
+        save(result, args.output, plain_text=bool(args.extract) and args.output.suffix.lower() == ".txt")
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    print(f"{len(result.cues)} cues | {result.duplicates} duplicate lines removed | "
-          f"{result.overlaps} overlaps trimmed | {len(result.warnings)} warnings")
+    if args.extract:
+        print(f"{len(result.cues)} cues extracted | {len(result.warnings)} warnings")
+    else:
+        print(f"{len(result.cues)} cues | {result.duplicates} duplicate lines removed | "
+              f"{result.overlaps} overlaps trimmed | {len(result.warnings)} warnings")
 
 
 if __name__ == "__main__":
