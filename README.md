@@ -1,6 +1,10 @@
-# Superstorm Subtitle
+# Superstorm Subtitle · 字幕转文稿与双语字幕合并
 
-[**在线合并双语字幕，先试 11 秒示例 →**](https://huanghe0932-rgb.github.io/superstorm-subtitle/) · [Try in English](https://huanghe0932-rgb.github.io/superstorm-subtitle/?lang=en)
+[**提取字幕文稿**](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html) · [**合并中英字幕**](https://huanghe0932-rgb.github.io/superstorm-subtitle/) · [Extract text](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html?lang=en) · [Merge subtitles](https://huanghe0932-rgb.github.io/superstorm-subtitle/?lang=en)
+
+打开上面的文稿工具，点一次「只取上行」。示例中的英文和时间码就会从预览中消失，留下三句中文。对照[原始双语 SRT](examples/harbor.dual.srt) 和[中文 TXT](examples/harbor.zh.txt)，或直接换成自己的字幕。无需登录或上传。
+
+[![左侧是带时间码的中英字幕，右侧是单独提取的三句中文，点击打开示例](docs/transcript-preview.png)](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html)
 
 网页合并模式可一次导入最多 20 个 LRC / SRT 文件，合计 5 MB。文件仅在浏览器本地处理。也可以[下载离线网页版](https://github.com/huanghe0932-rgb/superstorm-subtitle/releases/download/v0.3.0/Superstorm-Subtitle-Web-0.3.0.zip)，完整解压后打开 `index.html`。
 
@@ -8,9 +12,7 @@
 
 ## [字幕转文稿 · SRT / LRC to TXT](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html)
 
-只想拿到口播稿？打开网页或 Windows 版的「字幕转文稿」，选择一份字幕，保留全部文字，或只取双语字幕的上行、下行。先预览，再导出无时间码的 TXT 或带时间码的 SRT。文件在本机处理。
-
-用[港口散步双语示例](examples/harbor.dual.srt)试试。选上行得到中文，选下行得到英文。工具按位置取行，不判断语言。遇到单行或三行以上的段落会整段保留，提示你复核。LRC 中起点相同的行在提取时仍然分开。
+网页和 Windows 版都支持保留全部、只取上行或只取下行。导出 TXT 可拿到口播稿，导出 SRT 则保留原时间码。请先确认双语顺序，工具按位置取行，不判断语言。单行或三行以上的段落会整段保留并提示复核。LRC 中起点相同的行在提取时仍然分开。
 
 [Try the English transcript tool](https://huanghe0932-rgb.github.io/superstorm-subtitle/transcript.html?lang=en). Select one subtitle file. Keep all lines or pick a line from each two-line cue. Other cues stay intact and are flagged for review. TXT removes timing and common style tags. SRT keeps the cue times, repeats and overlaps.
 
